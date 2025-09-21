@@ -1,0 +1,79 @@
+<script>
+    const url = 'YOUR_NEW_DEPLOYMENT_URL_GOES_HERE'; // Make sure to replace this with your actual URL
+    const form = document.getElementById("form");
+    const submitBtn = form.querySelector("button[name='btn']");
+    const responseMessage = document.getElementById("res");
+
+    // Function to perform custom validation
+    function validateForm() {
+        const name = document.getElementById('name').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const qualification = document.getElementById('qualification').value.trim();
+        const address = document.getElementById('address').value.trim();
+        const gender = form.querySelector('input[name="gender"]:checked');
+
+        // Check for required fields
+        if (!name || !email || !phone || !qualification || !address || !gender) {
+            responseMessage.style.color = 'red';
+            responseMessage.textContent = 'Please fill out all required fields.';
+            return false;
+        }
+
+        // Check for valid email format
+        if (!email.includes('@')) {
+            responseMessage.style.color = 'red';
+            responseMessage.textContent = 'Please enter a valid email address.';
+            return false;
+        }
+
+        // Check for valid phone number length (assuming 10 digits)
+        if (phone.length !== 10) {
+            responseMessage.style.color = 'red';
+            responseMessage.textContent = 'Please enter a valid 10-digit phone number.';
+            return false;
+        }
+
+        responseMessage.textContent = ''; // Clear any previous error messages
+        return true;
+    }
+
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        if (!validateForm()) {
+            return; // Stop the submission if validation fails
+        }
+
+        submitBtn.innerHTML = "Submitting...";
+        submitBtn.disabled = true;
+
+        const formData = new FormData(form);
+
+        try {
+            const res = await fetch(url, {
+                method: "POST",
+                body: formData
+            });
+            const finalRes = await res.text();
+
+            responseMessage.style.color = 'green';
+            responseMessage.textContent = finalRes;
+
+            if (finalRes.toLowerCase().includes('success')) {
+                window.location.href = 'https://sites.google.com/view/guwahatihometuition/available-students';
+            }
+        } catch (error) {
+            console.error("Submission failed:", error);
+            responseMessage.style.color = 'red';
+            responseMessage.textContent = 'An error occurred. Please try again.';
+        } finally {
+            submitBtn.innerHTML = "Submit";
+            submitBtn.disabled = false;
+            form.reset();
+            setTimeout(() => {
+                responseMessage.textContent = '';
+            }, 5000);
+        }
+    });
+</script>
